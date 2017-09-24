@@ -5,6 +5,12 @@ packages:
 extra-deps:
 - generic-pretty-0.1.0
 - base-4.8.2.0
+- hoppy-runtime-0.3.1
+- qtah-cpp-qt5-0.3.1
+- qtah-generator-0.3.0
+- hoppy-generator-0.3.3
+- hoppy-std-0.3.0
+
 # - prelude-safeenum-any
 # - tasty-program-any
-resolver: lts-7.3
+resolver: lts-9.3

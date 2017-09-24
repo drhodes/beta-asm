@@ -28,7 +28,6 @@ runExceptStateT s = runExceptT . flip runStateT s
 
 new = Mach mkRegFile 0 mkRam []
 
-
 fromWordPos ws = fromWords [WordLoc w (Just pos) | (w, pos) <- ws]
 
 fromWords :: [WordLocated] -> Mach
@@ -208,7 +207,6 @@ fetch = do
   pc <- getPC 
   (WordLoc word _) <- getMem (pc .&. 0x7FFFFFFF)
     ? "Mach.fetch can't mem at program counter: " ++ show pc
-    
   decode word
     ? "Mach.fetch can't decode word: " ++ show word
     
@@ -278,6 +276,7 @@ shlc rc lit ra = do
   incPC
   regRA <- getReg ra
   setReg rc (shiftL regRA (fromIntegral (sxt lit)))
+  
 shrc rc lit ra = do
   say $ show ("shrc", rc, lit, ra)
   incPC

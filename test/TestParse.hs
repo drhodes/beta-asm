@@ -10,16 +10,6 @@ import qualified TestFinalPass as TFP
 import           Test.Tasty
 import           Test.Tasty.HUnit
 
--- main = defaultMain tests
-
--- tests :: TestTree
--- tests = testGroup "Tests" [ parseTests
---                           , TE.testAll
---                           , TLP.testAll
---                           , TLP.testProc
---                           , TFP.testAll
---                           ]
-
 parseTests = testGroup "Parse tests"
   [ testCase "Idents parse" $ testIdent
   , testCase "testFile" $ testFile "beta.uasm"
@@ -335,5 +325,3 @@ def testParse_test_expr_20():
 
 -}
 
-
-  

@@ -49,44 +49,46 @@ decode word =
       in return $ OPC opcode rc ra (fromIntegral lit)
     x -> throwError $ "Invalid instruction: " ++ (showHex x "")
 
-
 test1 = bitRange 0b000111000 5 3 == 7
 test2 = bitRange 0b001111000 6 3 == 15 
 test3 = bitRange 0b11111111111111000 4 2 == 6
 
--- opcodeToMnemonic (Opcode n) =
---   case n of
---     0x20 -> ADD
---     0x30 -> ADDC
---     0x28 -> AND
---     0x38 -> ANDC
---     0x1C -> BEQ
---     0x1D -> BNE
---     0x24 -> CMPEQ
---     0x34 -> CMPEQC
---     0x26 -> CMPLE
---     0x36 -> CMPLEC
---     0x25 -> CMPLT
---     0x35 -> CMPLTC
---     0x23 -> DIV
---     0x33 -> DIVC
---     0x1B -> JMP
---     0x18 -> LD
---     0x1F -> LDR
---     0x22 -> MUL
---     0x32 -> MULC
---     0x29 -> OR
---     0x39 -> ORC
---     0x2C -> SHL
---     0x3C -> SHLC
---     0x2D -> SHR
---     0x3D -> SHRC
---     0x2E -> SRA
---     0x3E -> SRAC
---     0x19 -> ST
---     0x21 -> SUB
---     0x31 -> SUBC
---     0x2B -> XNOR
---     0x3B -> XNORC
---     0x2A -> XOR
---     0x3A -> XORC
+opcodeToMnemonic (Opcode n) =
+  case n of
+    0x20 -> ADD
+    0x30 -> ADDC
+    0x28 -> AND
+    0x38 -> ANDC
+    0x1C -> BEQ
+    0x1D -> BNE
+    0x24 -> CMPEQ
+    0x34 -> CMPEQC
+    0x26 -> CMPLE
+    0x36 -> CMPLEC
+    0x25 -> CMPLT
+    0x35 -> CMPLTC
+    0x23 -> DIV
+    0x33 -> DIVC
+    0x1B -> JMP
+    0x18 -> LD
+    0x1F -> LDR
+    0x22 -> MUL
+    0x32 -> MULC
+    0x29 -> OR
+    0x39 -> ORC
+    0x2C -> SHL
+    0x3C -> SHLC
+    0x2D -> SHR
+    0x3D -> SHRC
+    0x2E -> SRA
+    0x3E -> SRAC
+    0x19 -> ST
+    0x21 -> SUB
+    0x31 -> SUBC
+    0x2B -> XNOR
+    0x3B -> XNORC
+    0x2A -> XOR
+    0x3A -> XORC
+
+
+

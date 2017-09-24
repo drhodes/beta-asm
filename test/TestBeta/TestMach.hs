@@ -108,3 +108,4 @@ testMach10 = testCaseReg0 "mach10"
            , "ADDC(r0, 3, r0)"
            ])
   3
+
