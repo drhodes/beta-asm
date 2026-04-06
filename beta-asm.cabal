@@ -54,12 +54,13 @@ test-suite beta-asm-test
   ghc-prof-options:    -fprof-auto
   type:                exitcode-stdio-1.0
   hs-source-dirs:      test  
-  main-is:             TestAll.hs
-  other-modules:       TestExpand
-                       TestBeta.TestMach
-                       TestFinalPass
-                       TestLabelPass
-                       TestParse
+  main-is:       TestAll.hs
+  other-modules: TestExpand
+               , TestBeta.TestMach
+               , TestFinalPass
+               , TestLabelPass
+               , TestParse
+               , TestAssemble
 
   build-depends:       
                          HUnit

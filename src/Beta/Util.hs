@@ -1,5 +1,6 @@
 {-# LANGUAGE FlexibleContexts #-}
 module Beta.Util where
+import Numeric (showHex)
 
 import           Control.Monad.IO.Class
 import           Control.Monad.Trans
@@ -55,6 +56,7 @@ assemble fname =
      let result = doFinalPass src
      return result
 
+assembleString :: [Char] -> IO (Either [Char] [(Word32, Pos.SourcePos)])
 assembleString s = do
   beta_uasm_filename <- getEnv "BETA_UASM_FILE"
   beta <- readFile beta_uasm_filename
@@ -63,7 +65,7 @@ assembleString s = do
 
 doFinalPass :: String -> Either [Char] [(Value, TP.SourcePos)]
 doFinalPass src = 
-  do labelPassResult <- doLabelPass src
+  do labelPassResult <- doLabelPass src     
      case labelPassResult of
        (Right (vals, _)) -> runFinalPass vals
        (Left msg) -> error msg
@@ -77,3 +79,9 @@ doLabelPass prog =
            return $ runLabelPass labelPassStmts (flattenTops topLevels)
          (Left msg) -> error msg
     (Left msg) -> error (show msg)
+
+--asHex n = showHex n "
+
+takeBut n xs = drop (length xs - n) xs
+
+               

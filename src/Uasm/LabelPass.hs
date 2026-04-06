@@ -54,13 +54,11 @@ psIncCurAddrN n =
      psSetCurAddr (addr + (fromIntegral n))
      return ()
 
-
 psSetCurAddr :: MonadState PlaceState m => Integer -> m ()
 psSetCurAddr n =
   do ps@(PlaceState _ _) <- get
      put ps{psCurAddr = n}
      return ()
-
 
 psGetCurAddr :: MonadState PlaceState m => m Integer
 psGetCurAddr =
@@ -80,6 +78,13 @@ psInsertValue key val =
      put ps{psValueTable = table'}
      return ()
 
+psInsertValueNoInc key val =
+  do ps@(PlaceState _ table) <- get
+     let table' = DM.insert key val table
+     addr <- psGetCurAddr
+     put ps{psValueTable = table'}
+     return ()
+     
 psLookupVal name =
   do vt <- psGetValueTable
      return $ DM.lookup name vt
@@ -101,11 +106,8 @@ runLabelPass :: (t -> StateT PlaceState (ExceptT e Identity) a)
              -> Either e (a, PlaceState)
 runLabelPass func node = runIdentity . runExceptStateT (newPlaceState) $ func node
 
--- uniLabelPass :: [(Pos, Stmt)] -> Either String [(Pos, Value)]
-
 uniLabelPass :: [(Stmt, SourcePos)] -> Either String [(Value, SourcePos)]
-uniLabelPass nodes = do (x, _) <- runLabelPass labelPassStmts nodes
-                        return x
+uniLabelPass nodes = fst <$> runLabelPass labelPassStmts nodes
 
 withPos f p = do x <- f
                  return (x, p)
@@ -135,13 +137,12 @@ labelPassProc :: Proc -> LabelPass Value
 
 labelPassProc lbl@(Label name) = 
   do addr <- psGetCurAddr
-     psInsertValue name (ValNum addr)     
+     psInsertValueNoInc name (ValNum addr)     
      return $ ValProc lbl
 
 labelPassProc (DotAscii txt) =
   do psIncCurAddrN (length txt)
      return $ ValSeq $ map (ValNum . fromIntegral . DC.ord) txt
-
 
 -- Like .ascii except an additional 0 byte is added to the end of the
 -- string in memory and the next byte assembled will be word-aligned.
@@ -150,7 +151,6 @@ labelPassProc (DotText txt) =
      (ValSeq xs) <- align 4
      let nullByte = ValNum 0
      return $ ValSeq (ys ++ [nullByte] ++ xs)
-
 
 labelPassProc (DotAlign expr) =
   do addr <- psGetCurAddr
@@ -248,7 +248,6 @@ opApply op x y =
 opVal bop (ValNum x) (ValNum y) = opApply bop x y
 opVal bop x y = return $ Delayed bop x y
 
-
 class Eval a where
   eval :: a -> LabelPass Value
 
@@ -276,9 +275,6 @@ instance Eval Expr where
       casex -> throwError $ "Unhandled Eval expr: " ++ (show casex)
 
   eval (ExprBinTail binop term) = throwError ("Binop Crap! " ++ (show (binop, term)))
-
-
-
 
 instance Eval Term where
   eval (TermIdent CurInstruction) = ValNum <$> psGetCurAddr

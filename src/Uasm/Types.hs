@@ -8,7 +8,6 @@ import qualified Data.Word as DW
 import           Text.Parsec
 import Path
 
-
 data SymbolTable = SymTab { symTabCurScope :: DM.Map SymbolKey Expr
                           , symTabCurMacroScope :: DM.Map SymbolKey Macro
                           , symTabNextScope :: SymbolTable }

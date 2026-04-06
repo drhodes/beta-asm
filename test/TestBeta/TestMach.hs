@@ -17,9 +17,12 @@ testAll = testGroup "TestMach.hs"
   , testMach6
   , testMach7
   , testMach8
-  , testMach9
-  ]
+  , testMach9 
+  --, testMach10
+  , testMach11
+ ]
   
+--testMachReg0 :: (Show t, Num t, Eq t) => t -> [Char] -> GHC.Word.Word32 -> IO ()
 testMachReg0 numSteps str expect = do
   result <- BU.assembleString str
   case result of
@@ -27,11 +30,17 @@ testMachReg0 numSteps str expect = do
     Right words -> do
       let mach = Mach.fromWordPos words
       case Mach.doMach mach (Mach.stepN numSteps) of
-        Left msg -> error $ "Stepping fails: " ++ msg
+        Left msg -> do
+          print ""
+          let showPair = \(n, line) -> putStrLn $ concat $ [ Mach.hex8 n
+                                                           , " : "
+                                                           , show line ]
+          mapM_ showPair words
+          error $ "Stepping fails: " ++ msg
         Right (_, m) -> 
           case DM.lookup R0 (cpuRegFile m) of
             Nothing -> error "Reg0 not found in testcase, should not happen"
-            Just v -> when (v /= expect) $
+            Just v -> when (v /= expect) $ do
               error $ unlines [ "     GOT: " ++ show v
                               , "EXPECTED: " ++ show expect]
 
@@ -102,10 +111,39 @@ testMach9 = testCaseReg0 "mach9"
 testMach10 = testCaseReg0 "mach10"
   3
   (unlines [ "SUB(r0, r0, r0)" -- set r0 to 0
-           , "BEQ(r0, myLabel, r31)" -- branch to myLabel
+           , "BR(myLabel)" -- branch to myLabel
            , "ADDC(r0, 2, r0)" 
+           , "squares:"
+           , "WORD(0)"
+           , "WORD(1*1)"
+           , "WORD(2*2)"
            , "myLabel:"
-           , "ADDC(r0, 3, r0)"
+           , "LD(r31, squares+4, r0)"
            ])
-  3
+  4
+
+
+testMach11 = testCaseReg0 "mach11"
+  2
+  (unlines [ "BR(start)"
+           , "zero:"
+           , "WORD(0x42424242)"
+           , "start:"
+           , "LD(R31, zero, R0)"
+           ])
+  5                             
+
+
+testMach12 = testCaseReg0 "mach12"
+  2
+  
+  "                      \
+  \ BR(start)            \
+  \ zero:                \
+  \ WORD(0x42424242)     \
+  \ start:               \
+  \ LD(R31, zero, R0)    \
+  \"
+  
+  5                             
 

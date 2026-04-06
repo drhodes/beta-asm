@@ -28,6 +28,8 @@ runExceptStateT s = runExceptT . flip runStateT s
 
 new = Mach mkRegFile 0 mkRam []
 
+asHex w = "0x" ++ showHex w ""
+
 fromWordPos ws = fromWords [WordLoc w (Just pos) | (w, pos) <- ws]
 
 fromWords :: [WordLocated] -> Mach
@@ -56,22 +58,26 @@ say s = do
   let l = cpuLog m
   put m{cpuLog = l ++ [s]}
 
+
+takeBut n xs = drop (length xs - n) xs
+hex8 n = takeBut 8 $ "000000000000000000" ++ (drop 2 $ asHex n)
+           
 setMem :: Word32 -> Word32 -> Mac ()
 setMem addr w = do
-  say $ concat ["setting mem@: ", show addr, " to: ", asHex w]
+  say $ concat ["setting mem@: ", show addr, " to: ", hex8 w]
   Mach rf pc ram log <- get
   put (Mach rf pc (DM.insert addr (WordLoc w Nothing) ram) log)
         
 setReg :: Reg -> Word32 -> Mac ()
 setReg rx w = do
-  say $ concat ["setting reg@: ", show rx, " to: ", asHex w]
+  say $ concat ["setting reg@: ", show rx, " to: ", hex8 w]
   Mach rf pc ram log <- get
   put (Mach (DM.insert rx w rf) pc ram log)
 
 incPC :: Mac ()
 incPC = do
   Mach rf pc ram log <- get
-  say $ concat ["incrementing pc to: ", asHex $ pc + 4]
+  say $ concat ["incrementing pc to: ", hex8 $ pc + 4]
   put (Mach rf (pc + 4) ram log)
 
 getPC :: Mac Word32
@@ -79,7 +85,7 @@ getPC = cpuPC <$> get
   
 setPC pc = do
   Mach rf _ ram log <- get  
-  say $ concat ["setting pc to: ", asHex $ pc]
+  say $ concat ["setting pc to: ", hex8 $ pc]
   put (Mach rf pc ram log)
 
 getMem :: Word32 -> Mac WordLocated
@@ -87,7 +93,7 @@ getMem addr = do
   Mach _ _ ram _ <- get
   case DM.lookup addr ram of
     Just n -> do
-      say $ concat ["getting mem@: ", asHex addr, ", it is: ", show n]
+      say $ concat ["getting mem@: ", hex8 addr, ", it is: ", show n]
       return n
     Nothing -> throwError $ "Invalid Address: " ++ (show addr)
 
@@ -339,7 +345,6 @@ stepN n = do
     else do step ? ("step failed with this many to go: " ++ (show n))
             stepN (n - 1)
 
-asHex w = "0x" ++ showHex w ""
 
 go :: Mac ()
 go = do
